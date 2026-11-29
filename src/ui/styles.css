@@ -1978,6 +1978,9 @@ main:focus {
 .journey-map {
   margin: 16px 0 0;
 }
+.journey-map-frame {
+  position: relative;
+}
 .journey-map-tools,
 .journey-map-zoom {
   display: flex;
@@ -1985,10 +1988,18 @@ main:focus {
   gap: 8px;
 }
 .journey-map-tools {
-  align-items: end;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-bottom: 12px;
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: calc(100% - 24px);
+  padding: 8px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-button);
+  background: var(--panel);
+  box-shadow: var(--shadow-inset);
 }
 .journey-map-zoom {
   align-items: center;
@@ -2026,6 +2037,7 @@ main:focus {
   width: 100%;
   overflow: auto;
   overflow-anchor: none;
+  touch-action: none;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-screen);
   background: #101b28;
@@ -2037,6 +2049,19 @@ main:focus {
 }
 .journey-map-viewport[data-zoomed]:active {
   cursor: grabbing;
+}
+@media (max-width: 720px) {
+  .journey-map-zoom .icon-btn,
+  .journey-map-zoom output {
+    display: none;
+  }
+  .journey-map-tools {
+    right: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+    gap: 4px;
+    padding: 4px;
+  }
 }
 .journey-map-canvas {
   position: relative;
