@@ -1,4 +1,4 @@
-export const journeyTitle = 'A journey around the world 100 years ago';
+export const journeyTitle = 'Around the world in... 100 years';
 
 type Stop = readonly [seconds: number, place: string, note: string];
 
