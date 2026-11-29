@@ -37,7 +37,7 @@ Enabled Settings toggles match the logo's 65%-opaque coral and use an opaque lig
 thumb with a contrasting outline
 to clearly distinguish them from neutral off states.
 Text buttons have fully rounded pill ends and icon-only buttons are circular.
-Settings dropdowns retain native selection behavior with chevrons inset 12px
+Settings and map dropdowns retain native selection behavior with chevrons inset 12px
 from the right edge and reserved text clearance.
 Timeline dots use their own circular interaction feedback instead of the native
 tap highlight, which can appear oval over compact mobile hit targets.
@@ -137,8 +137,17 @@ button activation, or story opening. It stays dismissed across client-side
 navigation until the page is reloaded.
 
 The About page provides a conventional, newest-first career summary and direct
-links to every story. Writing is currently a coming-soon page, and Photography
-provides separate Nature and Automotive galleries with a native lightbox.
+links to every story. The Blog links to individual, statically rendered posts.
+Its first post, [A journey around the world 100 years ago](../src/routes/GrandfathersJourney.tsx),
+reconstructs the 1928–1930 travels from a silent family film. The
+[itinerary data](../src/content/grandfathersJourney.ts) distinguishes dates in
+the film from estimates. Each stop on the vertical timeline links to its film
+timestamp. The local SVG map uses a Miller cylindrical projection cropped at
+high latitudes to fill the 16:9 viewport, with smooth curves through the route
+waypoints and modern country borders for reference. Drag or scroll to pan, or
+select a stop to see its film link.
+Captioned WebP stills link to their exact timestamps.
+Photography provides separate Nature and Automotive galleries with a native lightbox.
 Sound effects are always on and never start before a user gesture.
 
 ## Screenshots

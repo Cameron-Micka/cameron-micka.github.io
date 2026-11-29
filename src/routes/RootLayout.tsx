@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Head } from 'vite-react-ssg';
+import { journeyTitle } from '@/content/grandfathersJourney';
 import { isDarkTheme, subscribeTheme } from '@/settings';
 import { ErrorBoundary } from '@/ui/ErrorBoundary';
 import { installScreenshotShortcut } from '@/ui/screenshot';
@@ -18,9 +19,13 @@ const PAGES: Record<string, { title: string; description: string }> = {
       'Meet Cameron Micka, a principal software engineer bridging design and engineering across mixed reality, games, and real-time graphics.',
   },
   '/blog': {
-    title: `Writing \u2014 ${SITE.name}`,
+    title: `Blog \u2014 ${SITE.name}`,
+    description: 'Stories, field notes, and reflections by Cameron Micka.',
+  },
+  '/blog/grandfathers-journey': {
+    title: `${journeyTitle} \u2014 ${SITE.name}`,
     description:
-      'Notes on real-time graphics, creative tools, and the craft of shipping. Writing by Cameron Micka.',
+      'A route map and itinerary reconstructed from a silent family film of a two-year journey around the world, 1928 to 1930.',
   },
   '/photography': {
     title: `Photography \u2014 ${SITE.name}`,

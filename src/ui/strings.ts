@@ -79,7 +79,6 @@ export const UI = {
   settings: 'Settings',
   theme: 'Theme',
   freeCamera: 'Free camera',
-  blogSoon: 'Notes from the pixel mines.',
 };
 
 export const PHOTOGRAPHY = {
