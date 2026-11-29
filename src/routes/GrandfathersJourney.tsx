@@ -82,43 +82,6 @@ export default function GrandfathersJourney() {
             </div>
           </section>
 
-          <section aria-labelledby="itinerary-heading">
-            <h2 id="itinerary-heading">The itinerary, in film order</h2>
-            <p>
-              I used the title cards and recognizable scenes to reconstruct the
-              trip. The date ranges are estimates unless the film gives a date.
-              The reels may group side trips out of order, so a timestamp tells
-              you where to find a scene, not when it was filmed.
-            </p>
-            <ol className="journey-chapters" role="list">
-              {journeyChapters.map(({ id, routeLeg, title, dates, stops }) => (
-                <li key={id} id={id} className={`journey-leg-${routeLeg}`}>
-                  <header className="journey-chapter-heading">
-                    <h3>{title}</h3>
-                    <p className="journey-note">{dates}</p>
-                  </header>
-                  <ol className="journey-stops" role="list">
-                    {stops.map(([seconds, place, note]) => (
-                      <li key={seconds}>
-                        <a
-                          href={journeyFilmUrl(seconds)}
-                          aria-label={`Watch ${place} at ${filmTimestamp(seconds)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {filmTimestamp(seconds)}
-                        </a>
-                        <p>
-                          <strong>{place}.</strong> {note}
-                        </p>
-                      </li>
-                    ))}
-                  </ol>
-                </li>
-              ))}
-            </ol>
-          </section>
-
           <section aria-labelledby="journey-dates">
             <h2 id="journey-dates">How the trip was dated</h2>
             <p>
@@ -153,6 +116,36 @@ export default function GrandfathersJourney() {
               . They help date the Ascot and Geneva scenes, but neither date is
               written out in the film.
             </p>
+          </section>
+
+          <section aria-label="Trip itinerary">
+            <ol className="journey-chapters" role="list">
+              {journeyChapters.map(({ id, routeLeg, title, dates, stops }) => (
+                <li key={id} id={id} className={`journey-leg-${routeLeg}`}>
+                  <header className="journey-chapter-heading">
+                    <h3>{title}</h3>
+                    <p className="journey-note">{dates}</p>
+                  </header>
+                  <ol className="journey-stops" role="list">
+                    {stops.map(([seconds, place, note]) => (
+                      <li key={seconds}>
+                        <a
+                          href={journeyFilmUrl(seconds)}
+                          aria-label={`Watch ${place} at ${filmTimestamp(seconds)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {filmTimestamp(seconds)}
+                        </a>
+                        <p>
+                          <strong>{place}.</strong> {note}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                </li>
+              ))}
+            </ol>
           </section>
         </article>
         <Link className="action-link" to="/blog">
