@@ -335,6 +335,13 @@ export function GrandfathersJourneyMap() {
   const [selected, setSelected] = useState<(typeof pins)[number] | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{
+    distance: number;
+    zoom: number;
+    anchor: readonly [number, number];
+  } | null>(null);
+  const moved = useRef(false);
   const drag = useRef<{
     pointer: number;
     x: number;
@@ -357,7 +364,7 @@ export function GrandfathersJourneyMap() {
     const stage = canvas.current;
     if (!port || !stage) return;
     setView({
-      zoom,
+      zoom: Math.max(1, Math.min(maxZoom, zoom)),
       center: [
         (port.scrollLeft + port.clientWidth / 2) / stage.offsetWidth,
         (port.scrollTop + Math.min(port.clientHeight, stage.offsetHeight) / 2) /
@@ -375,6 +382,15 @@ export function GrandfathersJourneyMap() {
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === 'touch') {
+      if (touches.current.size === 0) moved.current = false;
+      touches.current.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      });
+      startTouchGesture();
+      return;
+    }
     if (
       view.zoom === 1 ||
       event.pointerType !== 'mouse' ||
@@ -382,6 +398,7 @@ export function GrandfathersJourneyMap() {
       (event.target instanceof Element && event.target.closest('button'))
     )
       return;
+    moved.current = false;
     const port = event.currentTarget;
     drag.current = {
       pointer: event.pointerId,
@@ -393,135 +410,227 @@ export function GrandfathersJourneyMap() {
     port.setPointerCapture(event.pointerId);
   }
 
+  function startTouchGesture() {
+    const port = viewport.current;
+    const stage = canvas.current;
+    if (!port || !stage) return;
+    const points = [...touches.current.entries()];
+    const first = points[0];
+    const second = points[1];
+    pinch.current = null;
+    drag.current = null;
+    if (first && !second) {
+      const [pointer, point] = first;
+      drag.current = {
+        pointer,
+        ...point,
+        left: port.scrollLeft,
+        top: port.scrollTop,
+      };
+    } else if (first && second) {
+      const [, a] = first;
+      const [, b] = second;
+      const rect = port.getBoundingClientRect();
+      pinch.current = {
+        distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        zoom: view.zoom,
+        anchor: [
+          (port.scrollLeft + (a.x + b.x) / 2 - rect.left) / stage.offsetWidth,
+          (port.scrollTop + (a.y + b.y) / 2 - rect.top - stage.offsetTop) /
+            stage.offsetHeight,
+        ],
+      };
+    }
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    if (touches.current.delete(event.pointerId)) startTouchGesture();
+    else if (drag.current?.pointer === event.pointerId) drag.current = null;
+  }
+
   function pan(event: PointerEvent<HTMLDivElement>) {
+    if (touches.current.has(event.pointerId)) {
+      touches.current.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      });
+      const gesture = pinch.current;
+      const port = viewport.current;
+      const stage = canvas.current;
+      if (gesture && port && stage) {
+        const [a, b] = [...touches.current.values()];
+        if (!a || !b) return;
+        const zoom = Math.max(
+          1,
+          Math.min(
+            maxZoom,
+            (gesture.zoom * Math.hypot(a.x - b.x, a.y - b.y)) /
+              gesture.distance,
+          ),
+        );
+        const rect = port.getBoundingClientRect();
+        const scaledWidth = port.clientWidth * zoom;
+        const scaledHeight = (scaledWidth * height) / width;
+        moved.current = true;
+        setView({
+          zoom,
+          center: [
+            gesture.anchor[0] +
+              (port.clientWidth / 2 - ((a.x + b.x) / 2 - rect.left)) /
+                scaledWidth,
+            gesture.anchor[1] +
+              (port.clientHeight / 2 +
+                Math.max(0, (port.clientHeight - scaledHeight) / 2) -
+                ((a.y + b.y) / 2 - rect.top)) /
+                scaledHeight,
+          ],
+        });
+        return;
+      }
+    }
     const start = drag.current;
     if (start?.pointer !== event.pointerId) return;
+    if (Math.hypot(start.x - event.clientX, start.y - event.clientY) > 5)
+      moved.current = true;
     event.currentTarget.scrollLeft = start.left + start.x - event.clientX;
     event.currentTarget.scrollTop = start.top + start.y - event.clientY;
   }
 
   return (
     <figure className="journey-map">
-      <div className="journey-map-tools">
-        <div className="journey-map-zoom" role="group" aria-label="Map zoom">
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Zoom out"
-            aria-controls="journey-map-viewport"
-            disabled={view.zoom === 1}
-            onClick={() => changeZoom(view.zoom / 2)}
-          >
-            <Minus size={18} aria-hidden="true" />
-          </button>
-          <output aria-label="Zoom level">{view.zoom}×</output>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Zoom in"
-            aria-controls="journey-map-viewport"
-            disabled={view.zoom === maxZoom}
-            onClick={() => changeZoom(view.zoom * 2)}
-          >
-            <Plus size={18} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="action-link"
-            disabled={view.zoom === 1}
-            onClick={() => setView(overview)}
-          >
-            Reset map
-          </button>
+      <div className="journey-map-frame">
+        <div className="journey-map-tools">
+          <div className="journey-map-zoom" role="group" aria-label="Map zoom">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Zoom out"
+              aria-controls="journey-map-viewport"
+              disabled={view.zoom === 1}
+              onClick={() => changeZoom(view.zoom / 2)}
+            >
+              <Minus size={18} aria-hidden="true" />
+            </button>
+            <output aria-label="Zoom level">{+view.zoom.toFixed(1)}×</output>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Zoom in"
+              aria-controls="journey-map-viewport"
+              disabled={view.zoom === maxZoom}
+              onClick={() => changeZoom(view.zoom * 2)}
+            >
+              <Plus size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="action-link"
+              disabled={view.zoom === 1}
+              onClick={() => setView(overview)}
+            >
+              Reset map
+            </button>
+          </div>
+          <div className="journey-map-picker">
+            <select
+              aria-label="Find a stop"
+              value={selected?.label ?? ''}
+              onChange={(event) => findStop(event.currentTarget.value)}
+            >
+              <option value="">Choose a place…</option>
+              {pins.map(({ label }) => (
+                <option key={label} value={label}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="journey-map-picker-caret"
+              size={16}
+              aria-hidden="true"
+            />
+          </div>
         </div>
-        <div className="journey-map-picker">
-          <select
-            aria-label="Find a stop"
-            value={selected?.label ?? ''}
-            onChange={(event) => findStop(event.currentTarget.value)}
-          >
-            <option value="">Choose a place…</option>
-            {pins.map(({ label }) => (
-              <option key={label} value={label}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="journey-map-picker-caret"
-            size={16}
-            aria-hidden="true"
-          />
-        </div>
-      </div>
-      <div
-        id="journey-map-viewport"
-        ref={viewport}
-        className="journey-map-viewport"
-        data-zoomed={view.zoom > 1 || undefined}
-        role="region"
-        aria-label="Scrollable world route map"
-        aria-describedby="journey-map-help"
-        tabIndex={0}
-        onPointerDown={startDrag}
-        onPointerMove={pan}
-        onLostPointerCapture={() => {
-          drag.current = null;
-        }}
-      >
         <div
-          ref={canvas}
-          className="journey-map-canvas"
-          style={{ width: `${view.zoom * 100}%` }}
+          id="journey-map-viewport"
+          ref={viewport}
+          className="journey-map-viewport"
+          data-zoomed={view.zoom > 1 || undefined}
+          role="region"
+          aria-label="Scrollable world route map"
+          aria-describedby="journey-map-help"
+          tabIndex={0}
+          onPointerDown={startDrag}
+          onPointerMove={pan}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
+          onClickCapture={(event) => {
+            if (moved.current) {
+              event.preventDefault();
+              event.stopPropagation();
+              moved.current = false;
+            }
+          }}
         >
-          <svg
-            viewBox={`${x} ${y} ${width} ${height}`}
-            role="img"
-            aria-labelledby="journey-map-title journey-map-desc"
+          <div
+            ref={canvas}
+            className="journey-map-canvas"
+            style={{ width: `${view.zoom * 100}%` }}
           >
-            <title id="journey-map-title">
-              The Burkett family’s route around the world
-            </title>
-            <desc id="journey-map-desc">
-              From San Francisco via El Salvador, Panama, and the Canary
-              Islands; through Europe and Morocco; across the Black Sea and
-              through Egypt to South and East Asia; then home across the Pacific
-              by way of Honolulu. The itinerary below lists the stops in film
-              order.
-            </desc>
-            <use href={`${assetUrl('blog-world-land.svg')}#basemap`} />
-            {routeCurves.map(({ id, paths }, index) => (
-              <g key={id} className={`journey-leg-${index + 1}`}>
-                {paths.map((path) => (
-                  <path key={path} d={path} vectorEffect="non-scaling-stroke" />
-                ))}
-              </g>
-            ))}
-          </svg>
-          {pins
-            .filter(({ minZoom }) => minZoom <= view.zoom)
-            .map((pin) => (
-              <button
-                key={pin.label}
-                type="button"
-                className="journey-map-pin"
-                aria-label={pin.label}
-                aria-controls="journey-map-details"
-                aria-pressed={selected === pin}
-                onClick={() => setSelected(pin)}
-                style={{
-                  left: `${pin.position[0] * 100}%`,
-                  top: `${pin.position[1] * 100}%`,
-                }}
-              >
-                <span aria-hidden="true">{pin.label}</span>
-              </button>
-            ))}
+            <svg
+              viewBox={`${x} ${y} ${width} ${height}`}
+              role="img"
+              aria-labelledby="journey-map-title journey-map-desc"
+            >
+              <title id="journey-map-title">
+                The Burkett family’s route around the world
+              </title>
+              <desc id="journey-map-desc">
+                From San Francisco via El Salvador, Panama, and the Canary
+                Islands; through Europe and Morocco; across the Black Sea and
+                through Egypt to South and East Asia; then home across the
+                Pacific by way of Honolulu. The itinerary below lists the stops
+                in film order.
+              </desc>
+              <use href={`${assetUrl('blog-world-land.svg')}#basemap`} />
+              {routeCurves.map(({ id, paths }, index) => (
+                <g key={id} className={`journey-leg-${index + 1}`}>
+                  {paths.map((path) => (
+                    <path
+                      key={path}
+                      d={path}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ))}
+                </g>
+              ))}
+            </svg>
+            {pins
+              .filter(({ minZoom }) => minZoom <= view.zoom)
+              .map((pin) => (
+                <button
+                  key={pin.label}
+                  type="button"
+                  className="journey-map-pin"
+                  aria-label={pin.label}
+                  aria-controls="journey-map-details"
+                  aria-pressed={selected === pin}
+                  onClick={() => setSelected(pin)}
+                  style={{
+                    left: `${pin.position[0] * 100}%`,
+                    top: `${pin.position[1] * 100}%`,
+                  }}
+                >
+                  <span aria-hidden="true">{pin.label}</span>
+                </button>
+              ))}
+          </div>
         </div>
       </div>
       <p className="journey-note" id="journey-map-help">
-        Zoom in for more stops. Drag, scroll, or swipe to pan the zoomed map.
-        Select a pin or choose a place to see its film entries.
+        Zoom in or pinch for more stops. Drag, scroll, or swipe to pan the
+        zoomed map. Select a pin or choose a place to see its film entries.
       </p>
       <div
         id="journey-map-details"
