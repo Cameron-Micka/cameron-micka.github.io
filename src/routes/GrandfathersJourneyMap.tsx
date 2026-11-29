@@ -1,4 +1,4 @@
-import { ChevronDown, Minus, Plus } from 'lucide-react';
+import { ChevronDown, Minus, Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import {
   filmTimestamp,
@@ -359,6 +359,106 @@ export function GrandfathersJourneyMap() {
       view.center[1] * stage.offsetHeight - port.clientHeight / 2;
   }, [view]);
 
+  useEffect(() => {
+    const port = viewport.current;
+    const stage = canvas.current;
+    if (!port || !stage) return;
+
+    const readTouches = (event: TouchEvent) => {
+      touches.current.clear();
+      for (const touch of Array.from(event.touches)) {
+        touches.current.set(touch.identifier, {
+          x: touch.clientX,
+          y: touch.clientY,
+        });
+      }
+    };
+
+    const startTouchGesture = (event: TouchEvent) => {
+      if (event.type === 'touchstart' && touches.current.size === 0)
+        moved.current = false;
+      readTouches(event);
+      const points = [...touches.current.entries()];
+      const first = points[0];
+      const second = points[1];
+      pinch.current = null;
+      drag.current = null;
+      if (first && !second) {
+        const [pointer, point] = first;
+        drag.current = {
+          pointer,
+          ...point,
+          left: port.scrollLeft,
+          top: port.scrollTop,
+        };
+      } else if (first && second) {
+        const [, a] = first;
+        const [, b] = second;
+        const rect = port.getBoundingClientRect();
+        moved.current = true;
+        pinch.current = {
+          distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+          zoom: view.zoom,
+          anchor: [
+            (port.scrollLeft + (a.x + b.x) / 2 - rect.left) / stage.offsetWidth,
+            (port.scrollTop + (a.y + b.y) / 2 - rect.top - stage.offsetTop) /
+              stage.offsetHeight,
+          ],
+        };
+      }
+    };
+
+    const panTouch = (event: TouchEvent) => {
+      // Non-passive touch events keep Safari from taking over map gestures.
+      event.preventDefault();
+      readTouches(event);
+      const [a, b] = [...touches.current.values()];
+      const gesture = pinch.current;
+      if (gesture && a && b) {
+        const zoom = Math.max(
+          1,
+          Math.min(
+            maxZoom,
+            (gesture.zoom * Math.hypot(a.x - b.x, a.y - b.y)) /
+              gesture.distance,
+          ),
+        );
+        const rect = port.getBoundingClientRect();
+        const scaledWidth = port.clientWidth * zoom;
+        const scaledHeight = (scaledWidth * height) / width;
+        setView({
+          zoom,
+          center: [
+            gesture.anchor[0] +
+              (port.clientWidth / 2 - ((a.x + b.x) / 2 - rect.left)) /
+                scaledWidth,
+            gesture.anchor[1] +
+              (port.clientHeight / 2 +
+                Math.max(0, (port.clientHeight - scaledHeight) / 2) -
+                ((a.y + b.y) / 2 - rect.top)) /
+                scaledHeight,
+          ],
+        });
+      } else if (a && drag.current) {
+        const start = drag.current;
+        if (Math.hypot(start.x - a.x, start.y - a.y) > 5) moved.current = true;
+        port.scrollLeft = start.left + start.x - a.x;
+        port.scrollTop = start.top + start.y - a.y;
+      }
+    };
+
+    port.addEventListener('touchstart', startTouchGesture);
+    port.addEventListener('touchmove', panTouch, { passive: false });
+    port.addEventListener('touchend', startTouchGesture);
+    port.addEventListener('touchcancel', startTouchGesture);
+    return () => {
+      port.removeEventListener('touchstart', startTouchGesture);
+      port.removeEventListener('touchmove', panTouch);
+      port.removeEventListener('touchend', startTouchGesture);
+      port.removeEventListener('touchcancel', startTouchGesture);
+    };
+  }, [view.zoom]);
+
   function changeZoom(zoom: number) {
     const port = viewport.current;
     const stage = canvas.current;
@@ -382,15 +482,6 @@ export function GrandfathersJourneyMap() {
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === 'touch') {
-      if (touches.current.size === 0) moved.current = false;
-      touches.current.set(event.pointerId, {
-        x: event.clientX,
-        y: event.clientY,
-      });
-      startTouchGesture();
-      return;
-    }
     if (
       view.zoom === 1 ||
       event.pointerType !== 'mouse' ||
@@ -410,84 +501,16 @@ export function GrandfathersJourneyMap() {
     port.setPointerCapture(event.pointerId);
   }
 
-  function startTouchGesture() {
-    const port = viewport.current;
-    const stage = canvas.current;
-    if (!port || !stage) return;
-    const points = [...touches.current.entries()];
-    const first = points[0];
-    const second = points[1];
-    pinch.current = null;
-    drag.current = null;
-    if (first && !second) {
-      const [pointer, point] = first;
-      drag.current = {
-        pointer,
-        ...point,
-        left: port.scrollLeft,
-        top: port.scrollTop,
-      };
-    } else if (first && second) {
-      const [, a] = first;
-      const [, b] = second;
-      const rect = port.getBoundingClientRect();
-      pinch.current = {
-        distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
-        zoom: view.zoom,
-        anchor: [
-          (port.scrollLeft + (a.x + b.x) / 2 - rect.left) / stage.offsetWidth,
-          (port.scrollTop + (a.y + b.y) / 2 - rect.top - stage.offsetTop) /
-            stage.offsetHeight,
-        ],
-      };
-    }
-  }
-
   function endDrag(event: PointerEvent<HTMLDivElement>) {
-    if (touches.current.delete(event.pointerId)) startTouchGesture();
-    else if (drag.current?.pointer === event.pointerId) drag.current = null;
+    if (
+      event.pointerType === 'mouse' &&
+      drag.current?.pointer === event.pointerId
+    )
+      drag.current = null;
   }
 
   function pan(event: PointerEvent<HTMLDivElement>) {
-    if (touches.current.has(event.pointerId)) {
-      touches.current.set(event.pointerId, {
-        x: event.clientX,
-        y: event.clientY,
-      });
-      const gesture = pinch.current;
-      const port = viewport.current;
-      const stage = canvas.current;
-      if (gesture && port && stage) {
-        const [a, b] = [...touches.current.values()];
-        if (!a || !b) return;
-        const zoom = Math.max(
-          1,
-          Math.min(
-            maxZoom,
-            (gesture.zoom * Math.hypot(a.x - b.x, a.y - b.y)) /
-              gesture.distance,
-          ),
-        );
-        const rect = port.getBoundingClientRect();
-        const scaledWidth = port.clientWidth * zoom;
-        const scaledHeight = (scaledWidth * height) / width;
-        moved.current = true;
-        setView({
-          zoom,
-          center: [
-            gesture.anchor[0] +
-              (port.clientWidth / 2 - ((a.x + b.x) / 2 - rect.left)) /
-                scaledWidth,
-            gesture.anchor[1] +
-              (port.clientHeight / 2 +
-                Math.max(0, (port.clientHeight - scaledHeight) / 2) -
-                ((a.y + b.y) / 2 - rect.top)) /
-                scaledHeight,
-          ],
-        });
-        return;
-      }
-    }
+    if (event.pointerType !== 'mouse') return;
     const start = drag.current;
     if (start?.pointer !== event.pointerId) return;
     if (Math.hypot(start.x - event.clientX, start.y - event.clientY) > 5)
@@ -509,7 +532,7 @@ export function GrandfathersJourneyMap() {
               disabled={view.zoom === 1}
               onClick={() => changeZoom(view.zoom / 2)}
             >
-              <Minus size={18} aria-hidden="true" />
+              <Minus size={16} aria-hidden="true" />
             </button>
             <output aria-label="Zoom level">{+view.zoom.toFixed(1)}×</output>
             <button
@@ -520,15 +543,18 @@ export function GrandfathersJourneyMap() {
               disabled={view.zoom === maxZoom}
               onClick={() => changeZoom(view.zoom * 2)}
             >
-              <Plus size={18} aria-hidden="true" />
+              <Plus size={16} aria-hidden="true" />
             </button>
             <button
               type="button"
-              className="action-link"
+              className="icon-btn journey-map-reset"
+              aria-label="Reset map"
+              title="Reset map"
+              aria-controls="journey-map-viewport"
               disabled={view.zoom === 1}
               onClick={() => setView(overview)}
             >
-              Reset map
+              <RotateCcw size={16} aria-hidden="true" />
             </button>
           </div>
           <div className="journey-map-picker">
@@ -629,8 +655,9 @@ export function GrandfathersJourneyMap() {
         </div>
       </div>
       <p className="journey-note" id="journey-map-help">
-        Zoom in or pinch for more stops. Drag, scroll, or swipe to pan the
-        zoomed map. Select a pin or choose a place to see its film entries.
+        Zoom in or pinch with two fingers for more stops. Drag, scroll, or swipe
+        with one or two fingers to pan the zoomed map. Select a pin or choose a
+        place to see its film entries.
       </p>
       <div
         id="journey-map-details"

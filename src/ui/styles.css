@@ -2003,6 +2003,13 @@ main:focus {
 }
 .journey-map-zoom {
   align-items: center;
+  gap: 4px;
+}
+.journey-map-zoom .icon-btn {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+  padding: 0;
 }
 .journey-map-zoom output {
   min-width: 3ch;
@@ -2013,15 +2020,15 @@ main:focus {
   position: relative;
   min-width: 0;
   max-width: 100%;
-  font: 600 13px/1.5 var(--font);
+  font: 600 12px/1.5 var(--font);
 }
 .journey-map-picker select {
   display: block;
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
-  min-height: 44px;
-  padding: 8px 40px 8px 14px;
+  min-height: 36px;
+  padding: 6px 32px 6px 10px;
   border: 1px solid var(--control-edge);
   border-radius: var(--radius-button);
   background-color: var(--panel);
@@ -2051,7 +2058,7 @@ main:focus {
   cursor: grabbing;
 }
 @media (max-width: 720px) {
-  .journey-map-zoom .icon-btn,
+  .journey-map-zoom .icon-btn:not(.journey-map-reset),
   .journey-map-zoom output {
     display: none;
   }
