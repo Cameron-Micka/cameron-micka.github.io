@@ -142,7 +142,8 @@ Its first post, [A journey around the world 100 years ago](../src/routes/Grandfa
 reconstructs the 1928–1930 travels from a silent family film. The
 [itinerary data](../src/content/grandfathersJourney.ts) distinguishes dates in
 the film from estimates. Each stop on the vertical timeline links to its film
-timestamp. The local SVG map uses a Miller cylindrical projection cropped at
+timestamp; the timeline rails and stop markers match their route leg's map color.
+The local SVG map uses a Miller cylindrical projection cropped at
 high latitudes to fill the 16:9 viewport, with smooth curves through the route
 waypoints and modern country borders for reference. Drag or scroll to pan, or
 select a stop to see its film link.
