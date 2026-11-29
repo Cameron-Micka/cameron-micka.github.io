@@ -4,6 +4,7 @@ type Stop = readonly [seconds: number, place: string, note: string];
 
 export type JourneyChapter = {
   id: string;
+  routeLeg: 1 | 2 | 3 | 4;
   title: string;
   dates: string;
   stops: readonly Stop[];
@@ -87,6 +88,7 @@ export const journeyStills = [
 export const journeyChapters: readonly JourneyChapter[] = [
   {
     id: 'to-genoa',
+    routeLeg: 1,
     title: 'San Francisco to Genoa',
     dates: 'January 17 to March 6, 1928 (opening reel)',
     stops: [
@@ -139,6 +141,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'italy-and-the-alps',
+    routeLeg: 2,
     title: 'The Riviera, Italy, and the Simplon Tunnel',
     dates: 'March to April 4, 1928 (March dates estimated)',
     stops: [
@@ -188,6 +191,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'spring-in-europe',
+    routeLeg: 2,
     title: 'France, Belgium, England, and the Rhine',
     dates: 'Spring to June 1928 (estimated)',
     stops: [
@@ -245,6 +249,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'swiss-base',
+    routeLeg: 2,
     title: 'A base in Switzerland',
     dates: 'Summer to autumn 1928 (partly estimated)',
     stops: [
@@ -307,6 +312,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'morocco-and-spain',
+    routeLeg: 2,
     title: 'Southern France, Morocco, and Spain',
     dates: 'Between the 1928 Swiss reels and Christmas (estimated)',
     stops: [
@@ -360,6 +366,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'winter-and-regattas',
+    routeLeg: 2,
     title: 'A Swiss Christmas, Vienna, and the lake regattas',
     dates: 'Christmas 1928 to summer 1929 (partly estimated)',
     stops: [
@@ -407,6 +414,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'alps-and-battlefields',
+    routeLeg: 2,
     title: 'Alpine railways and the battlefields of France',
     dates: 'Likely summer 1929, before the August footage in Brittany',
     stops: [
@@ -461,6 +469,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'brittany-and-england',
+    routeLeg: 2,
     title: 'Brittany and a second visit to England',
     dates: 'August to September 1929',
     stops: [
@@ -498,6 +507,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'black-sea-to-suez',
+    routeLeg: 3,
     title: 'Across Europe to the Black Sea and Egypt',
     dates: 'Autumn 1929 (estimated from the September and Christmas cards)',
     stops: [
@@ -551,6 +561,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'indian-ocean-and-asia',
+    routeLeg: 3,
     title: 'Sri Lanka, India, and the ports of East Asia',
     dates: 'Late 1929 (estimated)',
     stops: [
@@ -613,6 +624,7 @@ export const journeyChapters: readonly JourneyChapter[] = [
   },
   {
     id: 'back-across-the-pacific',
+    routeLeg: 4,
     title: 'Two Christmases and the way home',
     dates: 'December 1929 to around New Year 1930',
     stops: [

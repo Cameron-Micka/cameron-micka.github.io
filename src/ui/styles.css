@@ -2271,8 +2271,7 @@ main:focus {
   position: absolute;
   inset-block: 0;
   inset-inline-start: calc(var(--journey-rail-x) - 1px);
-  border-inline-start: 2px solid
-    color-mix(in srgb, var(--accent-ink) 45%, transparent);
+  border-inline-start: 2px solid var(--route-color);
   pointer-events: none;
 }
 .journey-chapters > li:first-child .journey-stops > li:first-child::before {
@@ -2290,13 +2289,13 @@ main:focus {
   box-sizing: border-box;
   inline-size: 10px;
   block-size: 10px;
-  border: 2px solid var(--accent-ink);
+  border: 2px solid var(--route-color);
   border-radius: 50%;
   background: var(--bg);
   pointer-events: none;
 }
 .journey-stops > li:has(> a:is(:hover, :focus-visible))::after {
-  background: var(--accent-ink);
+  background: var(--route-color);
 }
 .journey-stops a {
   justify-self: start;

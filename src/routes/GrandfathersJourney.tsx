@@ -91,8 +91,8 @@ export default function GrandfathersJourney() {
               you where to find a scene, not when it was filmed.
             </p>
             <ol className="journey-chapters" role="list">
-              {journeyChapters.map(({ id, title, dates, stops }) => (
-                <li key={id} id={id}>
+              {journeyChapters.map(({ id, routeLeg, title, dates, stops }) => (
+                <li key={id} id={id} className={`journey-leg-${routeLeg}`}>
                   <header className="journey-chapter-heading">
                     <h3>{title}</h3>
                     <p className="journey-note">{dates}</p>
