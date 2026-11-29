@@ -138,7 +138,7 @@ navigation until the page is reloaded.
 
 The About page provides a conventional, newest-first career summary and direct
 links to every story. The Blog links to individual, statically rendered posts.
-Its first post, [A journey around the world 100 years ago](../src/routes/GrandfathersJourney.tsx),
+Its first post, [Around the world in... 100 years](../src/routes/GrandfathersJourney.tsx),
 reconstructs the 1928–1930 travels from a silent family film. The
 [itinerary data](../src/content/grandfathersJourney.ts) distinguishes dates in
 the film from estimates. Each stop on the vertical timeline links to its film
