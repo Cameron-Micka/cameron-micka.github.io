@@ -11,6 +11,10 @@ export default function Blog() {
       <main id="main-content" className="page" tabIndex={-1}>
         <p className="eyebrow">Field notes</p>
         <h1>Blog</h1>
+        <p className="lede">
+          More posts are coming soon, covering everything from software
+          development to my hobbies and whatever else catches my interest.
+        </p>
         <p>
           <Link className="action-link" to="/blog/grandfathers-journey">
             {journeyTitle} <ArrowRight size={16} aria-hidden="true" />
