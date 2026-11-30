@@ -818,7 +818,7 @@ const raw: CompanyInput[] = [
           {
             type: 'video',
             src: 'https://youtu.be/c5NJvkL3GLQ',
-            alt: 'Gameplay footage from a DigiPen student game project (video 1 of 3)',
+            alt: 'Gameplay footage from a DigiPen student game project (video 1 of 4)',
             description:
               'My junior capstone project, ' +
               '[Kabloom](https://games.digipen.edu/games/kabloom), a poetic ' +
@@ -843,7 +843,7 @@ const raw: CompanyInput[] = [
           {
             type: 'video',
             src: 'https://youtu.be/c9yoW2fkyzo',
-            alt: 'Gameplay footage from a DigiPen student game project (video 2 of 3)',
+            alt: 'Gameplay footage from a DigiPen student game project (video 2 of 4)',
             description:
               'We also took courses in console and handheld development. ' +
               'This is an example of a Nintendo Game Boy Color game written in C.',
@@ -851,11 +851,20 @@ const raw: CompanyInput[] = [
           {
             type: 'video',
             src: 'https://youtu.be/9ujHQi1ChKM',
-            alt: 'Gameplay footage from a DigiPen student game project (video 3 of 3)',
+            alt: 'Gameplay footage from a DigiPen student game project (video 3 of 4)',
             description:
               'This game was built for the Nintendo Wii and ran on a ' +
               'development kit. I wrote a custom engine in a single semester ' +
               "that utilized the Wii's Texture Environment Unit (TEV).",
+          },
+          {
+            type: 'video',
+            src: 'https://youtu.be/IFhQhE0hXZs',
+            alt: 'Eye Tee Man trailer, a DigiPen student game project (video 4 of 4)',
+            description:
+              'My freshman-year group game project at DigiPen, Eye Tee Man. ' +
+              'We had to make a text-based game in C that compiled with ' +
+              'both MSVC and Clang.',
           },
         ],
       },
